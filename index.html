@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jokshan Tabar — QA Software Tester</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f2ec;
+    --bg2: #ede9e0;
+    --ink: #1a1714;
+    --ink2: #3d3830;
+    --muted: #9b9080;
+    --accent: #c84b2f;
+    --accent2: #2f6ac8;
+    --card: #ffffff;
+    --border: #d9d3c7;
+    --tag-bg: #1a1714;
+    --tag-text: #f5f2ec;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* paper texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* ── LAYOUT WRAPPER ── */
+  .page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  /* ── NAV ── */
+  nav {
+    padding: 28px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    animation: slideDown 0.6s ease both;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .nav-logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .nav-logo span { color: var(--accent); }
+
+  .nav-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--ink);
+    color: #f5f2ec;
+    padding: 8px 18px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .nav-dot {
+    width: 6px; height: 6px;
+    background: #4dff9e;
+    border-radius: 50%;
+    animation: blink 2s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 80px 0 64px;
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 48px;
+    align-items: end;
+    border-bottom: 1px solid var(--border);
+    animation: riseUp 0.7s 0.1s ease both;
+  }
+
+  @keyframes riseUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .hero-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 8vw, 86px);
+    font-weight: 900;
+    line-height: 0.9;
+    color: var(--ink);
+    margin-bottom: 28px;
+    letter-spacing: -2px;
+  }
+
+  .hero-name .line2 {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  .hero-desc {
+    font-size: 15px;
+    color: var(--ink2);
+    max-width: 500px;
+    line-height: 1.85;
+  }
+
+  /* sidebar card */
+  .hero-card {
+    background: var(--ink);
+    color: #f5f2ec;
+    padding: 32px 28px;
+    position: relative;
+  }
+
+  .hero-card::before {
+    content: '';
+    position: absolute;
+    top: -6px; left: -6px;
+    right: 6px; bottom: 6px;
+    border: 1px solid var(--border);
+    z-index: -1;
+  }
+
+  .card-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #9b9080;
+    margin-bottom: 20px;
+  }
+
+  .card-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    font-size: 13px;
+  }
+
+  .card-row:last-child { border-bottom: none; }
+
+  .card-key { color: #9b9080; font-size: 11px; }
+  .card-val { color: #f5f2ec; font-weight: 500; }
+  .card-val.green { color: #4dff9e; }
+
+  /* ── SECTION SHARED ── */
+  section {
+    padding: 72px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  section:last-of-type { border-bottom: none; }
+
+  .sec-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .sec-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+
+  .sec-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+  }
+
+  .sec-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── ABOUT ── */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+
+  .about-p {
+    font-size: 15px;
+    color: var(--ink2);
+    line-height: 1.9;
+  }
+
+  .about-p + .about-p { margin-top: 16px; }
+
+  .about-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-content: flex-start;
+  }
+
+  .tag {
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 6px 14px;
+    letter-spacing: 1px;
+  }
+
+  .tag.outline {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--border);
+  }
+
+  /* ── EXPERIENCE ── */
+  .exp-block {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 40px;
+    animation: riseUp 0.6s ease both;
+  }
+
+  .exp-meta {
+    padding-top: 4px;
+  }
+
+  .exp-company {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+
+  .exp-date {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+
+  .exp-duration {
+    display: inline-block;
+    margin-top: 10px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    padding: 4px 10px;
+    color: var(--ink2);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .exp-body {}
+
+  .exp-role {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 20px;
+    letter-spacing: -0.3px;
+  }
+
+  .exp-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .exp-list li {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--ink2);
+    line-height: 1.8;
+  }
+
+  .li-bullet {
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    padding-top: 2px;
+  }
+
+  /* ── SKILLS ── */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .skill-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 28px 24px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .skill-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(26,23,20,0.08);
+  }
+
+  .skill-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    height: 2px; width: 0;
+    background: var(--accent);
+    transition: width 0.35s ease;
+  }
+
+  .skill-card:hover::after { width: 100%; }
+
+  .sk-icon {
+    font-size: 26px;
+    margin-bottom: 14px;
+  }
+
+  .sk-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .sk-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.75;
+  }
+
+  /* ── HIGHLIGHTS ── */
+  .highlights-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .hl-card {
+    border: 1px solid var(--border);
+    padding: 32px 24px;
+    background: var(--card);
+    transition: border-color 0.25s;
+  }
+
+  .hl-card:hover { border-color: var(--accent); }
+
+  .hl-num {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 52px;
+    color: rgba(200,75,47,0.1);
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  .hl-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .hl-text {
+    font-size: 13px;
+    color: var(--ink2);
+    line-height: 1.8;
+  }
+
+  /* ── CONTACT STRIP ── */
+  .contact-strip {
+    background: var(--ink);
+    color: #f5f2ec;
+    padding: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin: 64px 0 0;
+  }
+
+  .contact-left h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-style: italic;
+    margin-bottom: 8px;
+  }
+
+  .contact-left p {
+    font-size: 13px;
+    color: #9b9080;
+  }
+
+  .contact-btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    padding: 14px 32px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+
+  .contact-btn:hover { background: #a83a20; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 32px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  footer span { color: var(--accent); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 720px) {
+    .page { padding: 0 20px; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-card { display: none; }
+    .about-grid { grid-template-columns: 1fr; }
+    .skills-grid { grid-template-columns: 1fr 1fr; }
+    .highlights-row { grid-template-columns: 1fr; }
+    .exp-block { grid-template-columns: 1fr; gap: 16px; }
+    .contact-strip { flex-direction: column; text-align: center; }
+  }
+
+  @media (max-width: 480px) {
+    .skills-grid { grid-template-columns: 1fr; }
+    .hero-name { font-size: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- NAV -->
+  <nav>
+    <p class="nav-logo"><span>JT</span> / qa-portfolio</p>
+    <div class="nav-pill">
+      <span class="nav-dot"></span>
+      Actively Job Hunting
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div>
+      <p class="hero-eyebrow">QA Software Tester · Manual Testing</p>
+      <h1 class="hero-name">
+        Jokshan<br>
+        <span class="line2">Tabar.</span>
+      </h1>
+      <p class="hero-desc">
+        A dedicated and detail-oriented QA tester with hands-on experience in manual testing, test case development, and defect identification. Passionate about delivering software that users can rely on — every click, every time.
+      </p>
+    </div>
+
+    <div class="hero-card">
+      <p class="card-label">Quick Info</p>
+      <div class="card-row">
+        <span class="card-key">Role</span>
+        <span class="card-val">QA Tester</span>
+      </div>
+      <div class="card-row">
+        <span class="card-key">Focus</span>
+        <span class="card-val">Manual Testing</span>
+      </div>
+      <div class="card-row">
+        <span class="card-key">Experience</span>
+        <span class="card-val">&lt; 1 Year</span>
+      </div>
+      <div class="card-row">
+        <span class="card-key">Location</span>
+        <span class="card-val">Cebu, PH</span>
+      </div>
+      <div class="card-row">
+        <span class="card-key">Status</span>
+        <span class="card-val green">● Open to Work</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section>
+    <div class="sec-header">
+      <span class="sec-num">01</span>
+      <h2 class="sec-title">About Me</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="about-grid">
+      <div>
+        <p class="about-p">
+          I'm Jokshan Tabar, a QA Software Tester based in Cebu, Philippines. With less than a year of professional experience, I've already developed a sharp eye for catching bugs and inconsistencies that could disrupt the user experience.
+        </p>
+        <p class="about-p">
+          I thrive in collaborative environments, working closely with developers and stakeholders to ensure software meets both technical requirements and real-world usability. My approach is methodical, thorough, and always user-first.
+        </p>
+      </div>
+      <div>
+        <div class="about-tags">
+          <span class="tag">Manual Testing</span>
+          <span class="tag">Test Cases</span>
+          <span class="tag">Regression Testing</span>
+          <span class="tag">Bug Reporting</span>
+          <span class="tag">QA Documentation</span>
+          <span class="tag">Defect Tracking</span>
+          <span class="tag outline">Detail-Oriented</span>
+          <span class="tag outline">Fast Learner</span>
+          <span class="tag outline">Team Player</span>
+          <span class="tag outline">Problem Solver</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section>
+    <div class="sec-header">
+      <span class="sec-num">02</span>
+      <h2 class="sec-title">Experience</h2>
+      <div class="sec-line"></div>
+    </div>
+
+    <div class="exp-block">
+      <div class="exp-meta">
+        <p class="exp-company">MLhuillier Financial<br>Services, Inc.<br>Technology Group</p>
+        <p class="exp-date">Mar 2025 – Oct 2025</p>
+        <span class="exp-duration">~8 months</span>
+      </div>
+      <div class="exp-body">
+        <h3 class="exp-role">Manual Software Tester</h3>
+        <ul class="exp-list">
+          <li>
+            <span class="li-bullet">▸</span>
+            <span>Performed comprehensive manual testing to ensure quality, functionality, and a seamless user experience — identifying defects early and validating that system requirements were accurately implemented.</span>
+          </li>
+          <li>
+            <span class="li-bullet">▸</span>
+            <span>Enhanced regression testing proficiency through the development and review of structured test cases, strengthening software reliability and reducing regression defect risks across releases.</span>
+          </li>
+          <li>
+            <span class="li-bullet">▸</span>
+            <span>Conducted end-to-end quality testing for <strong>ML Shop</strong>, the official e-commerce platform of MLhuillier Financial Services, Inc., ensuring smooth functionality and usability across all key features and user flows.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section>
+    <div class="sec-header">
+      <span class="sec-num">03</span>
+      <h2 class="sec-title">Skills & Tools</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="sk-icon">🔍</div>
+        <p class="sk-name">Manual Testing</p>
+        <p class="sk-desc">Systematic test execution and exploratory testing to catch defects before they reach real users.</p>
+      </div>
+      <div class="skill-card">
+        <div class="sk-icon">📝</div>
+        <p class="sk-name">Test Case Design</p>
+        <p class="sk-desc">Writing clear, structured, and reusable test cases that cover both happy paths and edge cases.</p>
+      </div>
+      <div class="skill-card">
+        <div class="sk-icon">🔄</div>
+        <p class="sk-name">Regression Testing</p>
+        <p class="sk-desc">Validating that new code changes don't break existing functionality through targeted regression cycles.</p>
+      </div>
+      <div class="skill-card">
+        <div class="sk-icon">🐛</div>
+        <p class="sk-name">Defect Reporting</p>
+        <p class="sk-desc">Documenting bugs with clear steps to reproduce, expected vs. actual results, and severity classification.</p>
+      </div>
+      <div class="skill-card">
+        <div class="sk-icon">✅</div>
+        <p class="sk-name">Requirements Analysis</p>
+        <p class="sk-desc">Understanding functional and non-functional requirements to ensure full test coverage and traceability.</p>
+      </div>
+      <div class="skill-card">
+        <div class="sk-icon">🛒</div>
+        <p class="sk-name">E-Commerce Testing</p>
+        <p class="sk-desc">Hands-on experience testing real-world e-commerce platforms across key user flows and transactions.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HIGHLIGHTS -->
+  <section>
+    <div class="sec-header">
+      <span class="sec-num">04</span>
+      <h2 class="sec-title">Highlights</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="highlights-row">
+      <div class="hl-card">
+        <div class="hl-num">01</div>
+        <p class="hl-label">Real-World Platform</p>
+        <p class="hl-text">Tested ML Shop, a live e-commerce platform serving thousands of users across the Philippines — real stakes, real quality standards.</p>
+      </div>
+      <div class="hl-card">
+        <div class="hl-num">02</div>
+        <p class="hl-label">Test Case Development</p>
+        <p class="hl-text">Built and reviewed structured test cases that served as a reliable foundation for regression and functional testing cycles.</p>
+      </div>
+      <div class="hl-card">
+        <div class="hl-num">03</div>
+        <p class="hl-label">Rapid Growth</p>
+        <p class="hl-text">Gained professional QA experience within the first year of a career — adaptable, growth-oriented, and ready to level up fast.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <div class="contact-strip">
+    <div class="contact-left">
+      <h3>Let's Work Together.</h3>
+      <p>Open to full-time QA roles, internships, and junior positions.</p>
+    </div>
+    <a href="https://www.facebook.com/sunbean19xx"
+   class="contact-btn"
+   target="_blank"
+   rel="noopener noreferrer">
+   Get in Touch
+</a>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>Jokshan <span>Tabar</span></span>
+    <span>QA Software Tester · Cebu, PH · 2025</span>
+  </footer>
+
+</div>
+</body>
+</html>
